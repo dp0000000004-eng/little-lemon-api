@@ -14,5 +14,5 @@ urlpatterns = [
     path('manager/', views.manager_only),
     path('anon/', views.anon_user),
     path('user/', views.user_client),
-    path('manager/manage/', views.manage),
+    path('manager/manage/', views.manage_user),
 ]

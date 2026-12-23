@@ -46,7 +46,7 @@ def menuItemsViews(request):
     if request.method == 'GET':
         items = MenuItem.objects.select_related('category').all().order_by()
 
-        catagory_name = request.query_params.get('catagory')
+        catagory_name = request.query_params.get('category')
         price_to = request.query_params.get('price')
         search = request.query_params.get('search')
         ordering = request.query_params.get('ordering')
@@ -65,6 +65,11 @@ def menuItemsViews(request):
                 | Q(category__slug__icontains=query)
             )
 
+        if catagory_name and price_to:
+            items = items.filter(
+                Q(category__title__icontains=catagory_name)
+                & Q(price=int(price_to))
+            )
 
         # if catagory_name:
         #     items = items.filter(catagory__title=catagory_name)
@@ -191,7 +196,7 @@ def user_client(request):
 
 @api_view(['POST'])
 @permission_classes([IsAdminUser])
-def manage(request):
+def manage_user(request):
     username = request.data['username']
     managers = Group.objects.get(name='Manager')
     if username:
