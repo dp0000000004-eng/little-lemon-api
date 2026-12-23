@@ -52,8 +52,24 @@ def menuItemsViews(request):
         ordering = request.query_params.get('ordering')
         perpage = request.query_params.get('perpage', default=2)
         page = request.query_params.get('page', default=1)
-
         query = request.GET.get("q", "").strip()
+
+        if catagory_name:
+            items = items.filter(catagory__title=catagory_name)
+        if price_to:
+            items = items.filter(price=price_to)
+        if search:
+            items = items.filter(catagory__title__istartswith=search)
+        if ordering:
+            if ordering == "reversed__price":
+                items = items.order_by("-price")
+            elif ordering == "reversed__stock":
+                items = items.order_by('-inventory')
+            elif ordering == "reversed__title":
+                items.order_by('-catagory__title')
+            else:
+                ordered_list = ordering.split(",")
+                items = items.order_by(*ordered_list)
 
         try:
             items = items.filter(
@@ -71,22 +87,7 @@ def menuItemsViews(request):
                 & Q(price=int(price_to))
             )
 
-        # if catagory_name:
-        #     items = items.filter(catagory__title=catagory_name)
-        # if price_to:
-        #     items = items.filter(price=price_to)
-        # if search:
-        #     items = items.filter(catagory__title__istartswith=search)
-        # if ordering:
-        #     if ordering == "reversed__price":
-        #         items = items.order_by("-price")
-        #     elif ordering == "reversed__stock":
-        #         items = items.order_by('-inventory')
-        #     elif ordering == "reversed__title":
-        #         items.order_by('-catagory__title')
-        #     else:
-        #         ordered_list = ordering.split(",")
-        #         items = items.order_by(*ordered_list)
+        
 
 
         if int(perpage) > Pagination.page_limit:
