@@ -75,6 +75,8 @@
                 event.preventDefault();
                 pageEl.value = "1";
                 requestItems();
+                window.location.reload();
+                
             }
         });
 
@@ -82,6 +84,7 @@
             if (!pageEl.value || Number(pageEl.value) < 1) {
                 pageEl.value = "1";
               requestItems();
+              window.location.reload();
             }
         });
 
