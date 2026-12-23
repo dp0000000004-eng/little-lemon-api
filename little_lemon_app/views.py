@@ -4,7 +4,7 @@ from rest_framework import response
 from rest_framework.decorators import api_view, throttle_classes, renderer_classes
 from .serializers import MenuItemSerializer, CatagorySerializer
 from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer, TemplateHTMLRenderer
-from .models import MenuItem, Catagory
+from .models import MenuItem, Category
 from rest_framework import status
 from django.http import HttpResponse
 from django.http import HttpResponseBadRequest
@@ -17,6 +17,7 @@ from rest_framework.throttling import UserRateThrottle
 from .paginators import PaginatorPageLimt as Pagination
 from django.contrib.auth.models import Group, User
 from .throttle import TenMinutesThrottle , FiftyMinuteThrottle
+from django.db.models import Q
 
 # Create your views here.
 
@@ -27,7 +28,7 @@ from .throttle import TenMinutesThrottle , FiftyMinuteThrottle
 @renderer_classes([BrowsableAPIRenderer, JSONRenderer])
 def catagoryView(request):
     if request.method == 'GET':
-        category = Catagory.objects.all()
+        category = Category.objects.all()
         categorySerializer = CatagorySerializer(category, many=True)
         return Response(categorySerializer.data)
     if request.method == 'POST':
@@ -40,10 +41,10 @@ def catagoryView(request):
 
 
 @api_view(['GET', 'POST', ])
-@renderer_classes([BrowsableAPIRenderer,  JSONRenderer, TemplateHTMLRenderer])
+@renderer_classes([  JSONRenderer, TemplateHTMLRenderer])
 def menuItemsViews(request):
     if request.method == 'GET':
-        items = MenuItem.objects.select_related('catagory').all()
+        items = MenuItem.objects.select_related('category').all().order_by()
 
         catagory_name = request.query_params.get('catagory')
         price_to = request.query_params.get('price')
@@ -52,23 +53,34 @@ def menuItemsViews(request):
         perpage = request.query_params.get('perpage', default=2)
         page = request.query_params.get('page', default=1)
 
+        query = request.GET.get("q", "").strip()
 
-        if catagory_name:
-            items = items.filter(catagory__title=catagory_name)
-        if price_to:
-            items = items.filter(price=price_to)
-        if search:
-            items = items.filter(catagory__title__istartswith=search)
-        if ordering:
-            if ordering == "reversed__price":
-                items = items.order_by("-price")
-            elif ordering == "reversed__stock":
-                items = items.order_by('-inventory')
-            elif ordering == "reversed__title":
-                items.order_by('-catagory__title')
-            else:
-                ordered_list = ordering.split(",")
-                items = items.order_by(*ordered_list)
+        if query:
+            items = items.filter(
+                Q(category__title__icontains=query)
+                | Q(category__slug__icontains=query)
+            )
+
+        print(perpage)
+
+
+
+        # if catagory_name:
+        #     items = items.filter(catagory__title=catagory_name)
+        # if price_to:
+        #     items = items.filter(price=price_to)
+        # if search:
+        #     items = items.filter(catagory__title__istartswith=search)
+        # if ordering:
+        #     if ordering == "reversed__price":
+        #         items = items.order_by("-price")
+        #     elif ordering == "reversed__stock":
+        #         items = items.order_by('-inventory')
+        #     elif ordering == "reversed__title":
+        #         items.order_by('-catagory__title')
+        #     else:
+        #         ordered_list = ordering.split(",")
+        #         items = items.order_by(*ordered_list)
 
 
         if int(perpage) > Pagination.page_limit:

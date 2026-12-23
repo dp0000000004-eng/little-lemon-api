@@ -1,7 +1,7 @@
 from django.contrib import admin
-from .models import Catagory , MenuItem
+from .models import Category , MenuItem
 
 # Register your models here.
 
-admin.site.register(Catagory)
+admin.site.register(Category)
 admin.site.register(MenuItem)
