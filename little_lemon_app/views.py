@@ -2,7 +2,7 @@ from django.shortcuts import redirect
 from rest_framework.response import Response
 from rest_framework import response
 from rest_framework.decorators import api_view, throttle_classes, renderer_classes
-from .serializers import MenuItemSerializer, CatagorySerializer
+from .serializers import MenuItemSerializer, CategorySerializer
 from rest_framework.renderers import JSONRenderer, BrowsableAPIRenderer, TemplateHTMLRenderer
 from .models import MenuItem, Category
 from rest_framework import status
@@ -29,10 +29,10 @@ from django.db.models import Q
 def catagoryView(request):
     if request.method == 'GET':
         category = Category.objects.all()
-        categorySerializer = CatagorySerializer(category, many=True)
+        categorySerializer = CategorySerializer(category, many=True)
         return Response(categorySerializer.data)
     if request.method == 'POST':
-        postCatagorySerializer = CatagorySerializer(data=request.data, many=True)
+        postCatagorySerializer = CategorySerializer(data=request.data, many=True)
         postCatagorySerializer.is_valid(raise_exception=True)
         postCatagorySerializer.save()
         return Response(postCatagorySerializer.data, status.HTTP_201_CREATED)
@@ -55,14 +55,15 @@ def menuItemsViews(request):
 
         query = request.GET.get("q", "").strip()
 
-        if query:
+        try:
+            items = items.filter(
+                Q(price__icontains=int(query))
+            )
+        except ValueError:
             items = items.filter(
                 Q(category__title__icontains=query)
                 | Q(category__slug__icontains=query)
             )
-
-        print(perpage)
-
 
 
         # if catagory_name:
