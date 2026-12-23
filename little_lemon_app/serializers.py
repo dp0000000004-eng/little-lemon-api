@@ -4,7 +4,7 @@ from decimal import Decimal
 import bleach
 
 
-class CatagorySerializer(serializers.ModelSerializer):
+class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ['id', 'slug', 'title']
@@ -12,7 +12,7 @@ class CatagorySerializer(serializers.ModelSerializer):
 
 
 class MenuItemSerializer(serializers.ModelSerializer):
-    catagory = CatagorySerializer(read_only=True)
+    category = CategorySerializer(read_only=True)
     price_after_task = serializers.SerializerMethodField(method_name="after_task")
 
     def validate_title(self, value):
@@ -20,7 +20,7 @@ class MenuItemSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = MenuItem
-        fields = ['id', 'catagory', 'price', 'stock', 'price_after_task']
+        fields = ['id', 'category', 'price', 'stock', 'price_after_task']
 
         extra_kwargs = {
             "price":{
