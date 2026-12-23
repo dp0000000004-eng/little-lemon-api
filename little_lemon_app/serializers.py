@@ -1,4 +1,4 @@
-from .models import Catagory, MenuItem
+from .models import Category, MenuItem
 from rest_framework import serializers
 from decimal import Decimal
 import bleach
@@ -6,7 +6,7 @@ import bleach
 
 class CatagorySerializer(serializers.ModelSerializer):
     class Meta:
-        model = Catagory
+        model = Category
         fields = ['id', 'slug', 'title']
 
 
