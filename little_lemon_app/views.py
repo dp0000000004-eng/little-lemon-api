@@ -17,7 +17,7 @@ from rest_framework.throttling import UserRateThrottle
 from .paginators import PaginatorPageLimt as Pagination
 from django.contrib.auth.models import Group, User
 from .throttle import TenMinutesThrottle , FiftyMinuteThrottle
-from django.db.models import Q
+from django.db.models import Q, F
 
 # Create your views here.
 
@@ -43,7 +43,16 @@ def catagoryView(request):
 @api_view(['GET', 'POST', ])
 @renderer_classes([  JSONRenderer, TemplateHTMLRenderer])
 def menuItemsViews(request):
+    
     if request.method == 'GET':
+        discount_sesion = bool(MenuItem.get_is_discount_session)
+        if discount_sesion:
+            discount = MenuItem.get_discount
+
+        print(discount_sesion)
+        
+
+
         items = MenuItem.objects.select_related('category').all().order_by()
 
         catagory_name = request.query_params.get('category')
